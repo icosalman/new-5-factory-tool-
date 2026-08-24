@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotton Club Group — Daily Energy, Power & Fuel Report Tool</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+    :root { --bg-app: #f4f3ef; --bg-card: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; --primary: #0284c7; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background-color: var(--bg-app); color: var(--text-main); line-height: 1.45; }
+    .top-nav-bar { background: #111827; color: #fff; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+    .nav-badge { background: #22c55e; color: #000; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 4px; display: flex; align-items: center; gap: 4px; }
+    .pulse-dot { width: 6px; height: 6px; background: #000; border-radius: 50%; display: inline-block; animation: blink 1.5s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    .nav-controls { display: flex; align-items: center; gap: 10px; }
+    .control-group { display: flex; align-items: center; gap: 6px; background: #1f2937; padding: 4px 8px; border-radius: 6px; border: 1px solid #374151; }
+    .date-nav-btn { background: #374151; color: #fff; border: 1px solid #4b5563; border-radius: 4px; width: 30px; height: 30px; cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .date-nav-btn:hover { background: #0284c7; border-color: #38bdf8; }
+    .control-input { background: #111827; color: #fff; border: 1px solid #4b5563; padding: 5px 8px; border-radius: 4px; font-size: 13px; outline: none; cursor: pointer; }
+    .btn { padding: 7px 14px; font-size: 12px; font-weight: 600; border-radius: 6px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: #0284c7; color: #fff; } .btn-accent { background: #d97706; color: #fff; } .btn-secondary { background: #374151; color: #fff; }
+    
+    .view-tabs-bar { background: #fdfdfc; padding: 8px 32px 0; display: flex; gap: 28px; border-bottom: 1px solid #e2e8f0; }
+    .view-tab { background: none; border: none; padding: 10px 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #64748b; cursor: pointer; }
+    .view-tab.active { color: #c2410c; border-bottom: 2px solid #c2410c; }
+    
+    .factory-tabs-container { background: #1e293b; padding: 8px 24px; display: flex; gap: 8px; overflow-x: auto; }
+    .factory-tab { padding: 6px 14px; font-size: 12px; font-weight: 600; background: #0f172a; color: #94a3b8; border-radius: 6px; border: 1px solid #334155; cursor: pointer; white-space: nowrap; }
+    .factory-tab.active { background: #38bdf8; color: #0f172a; font-weight: 700; }
+
+    .report-wrapper { max-width: 1180px; margin: 20px auto; padding: 0 16px 60px; }
+    .report-paper { background: #fff; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08); padding: 36px 42px; border: 1px solid #e2e8f0; }
+    .report-live-banner { background: #09090b; color: #e4e4e7; padding: 8px 16px; border-radius: 8px; display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 24px; }
+    .live-pill { background: #10b981; color: #000; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+    .report-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
+    .super-title { font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
+    .factory-title { font-size: 26px; font-weight: 800; color: #111827; }
+    .factory-address { font-size: 13px; color: #6b7280; margin-top: 4px; }
+    .report-date-big { font-size: 17px; font-weight: 700; color: #1f2937; font-family: 'JetBrains Mono', monospace; }
+    .report-day { font-size: 12px; font-weight: 700; color: #9ca3af; text-transform: uppercase; }
+
+    .section-tag { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #b45309; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .metrics-row-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+    .metrics-row-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 12px; }
+    .metric-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .metric-card.card-dark { background: #18181b; color: #fff; }
+    .metric-card.border-accent { border-top: 3px solid #c2410c; }
+    .metric-title { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #6b7280; margin-bottom: 6px; }
+    .metric-card.card-dark .metric-title { color: #a1a1aa; }
+    .metric-main-val { font-size: 20px; font-weight: 800; color: #111827; font-family: 'JetBrains Mono', monospace; display: flex; align-items: baseline; gap: 6px; }
+    .metric-card.card-dark .metric-main-val { color: #fff; }
+    .metric-unit { font-size: 12px; font-weight: 500; color: #6b7280; font-family: 'Inter', sans-serif; }
+    .metric-subtext { font-size: 11px; color: #6b7280; margin-top: 8px; }
+
+    .shedding-card-big { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .shedding-big-val { font-size: 26px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+    .shedding-stats { display: flex; gap: 32px; text-align: center; }
+    .stat-label { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; }
+    .stat-val { font-size: 16px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+    .timeline-container { margin-bottom: 28px; }
+    .timeline-bar { display: flex; height: 36px; border-radius: 6px; overflow: hidden; background: #e5e7eb; border: 1px solid #cbd5e1; }
+    .timeline-axis { display: flex; justify-content: space-between; font-size: 10px; color: #6b7280; font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+
+    .report-table-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 28px; }
+    .report-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .report-table th { background: #f8fafc; color: #64748b; font-weight: 700; font-size: 10.5px; text-transform: uppercase; padding: 9px 12px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; }
+    .report-table td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; border-right: 1px solid #f8fafc; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .report-table tr:hover td { background: #f0fdf4; }
+    .report-table tr.total-row td { background: #f1f5f9; font-weight: 800; color: #0f172a; border-top: 2px solid #cbd5e1; }
+    .text-right { text-align: right; } .text-center { text-align: center; }
+
+    .progress-share-bar { display: flex; height: 20px; border-radius: 4px; overflow: hidden; margin-top: 12px; background: #e2e8f0; }
+    .progress-slice { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; }
+    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .stock-kpi-box { display: flex; align-items: center; gap: 20px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px 20px; }
+    .gauge-circle { width: 76px; height: 76px; border-radius: 50%; background: conic-gradient(#10b981 var(--gauge-deg, 0deg), #e2e8f0 0deg); display: flex; align-items: center; justify-content: center; position: relative; }
+    .gauge-circle::after { content: ""; position: absolute; width: 60px; height: 60px; border-radius: 50%; background: #fff; }
+    .gauge-text { position: relative; z-index: 2; font-weight: 800; font-size: 15px; font-family: 'JetBrains Mono', monospace; color: #065f46; }
+
+    /* MODAL */
+    .drawer-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.6); z-index: 999; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .drawer-overlay.active { display: flex; }
+    .drawer-modal { background: #fff; width: 100%; max-width: 950px; max-height: 90vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+    .drawer-header { padding: 16px 24px; background: #0f172a; color: #fff; display: flex; justify-content: space-between; font-weight: 700; align-items: center; }
+    .drawer-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+    .drawer-footer { padding: 14px 24px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 12px; }
+
+    .modal-tab-bar { display: flex; gap: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px; overflow-x: auto; }
+    .modal-tab-btn { padding: 8px 14px; font-size: 12px; font-weight: 700; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #475569; cursor: pointer; }
+    .modal-tab-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .modal-tab-content { display: none; }
+    .modal-tab-content.active { display: block; }
+
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    .form-group label { font-size: 11.5px; font-weight: 600; color: #475569; margin-bottom: 4px; display: block; }
+    .form-control { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-family: 'JetBrains Mono', monospace; width: 100%; outline: none; }
+    .input-hourly-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .input-hourly-table th { background: #f8fafc; padding: 6px 8px; border: 1px solid #cbd5e1; font-weight: 700; text-align: left; }
+    .input-hourly-table td { padding: 4px 6px; border: 1px solid #e2e8f0; }
+    .input-hourly-table input { width: 100%; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-family: 'JetBrains Mono', monospace; }
+    .dept-config-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-nav-bar">
+    <div class="nav-brand">
+      <span class="nav-badge" id="liveSyncStatus"><span class="pulse-dot"></span> LIVE SYNC ACTIVE</span>
+      <span>Cotton Club Group — Energy & Fuel Manager</span>
+    </div>
+    <div class="nav-controls">
+      <div class="control-group">
+        <button id="btnPrevDate" class="date-nav-btn" title="Previous Day">◀</button>
+        <span style="font-size: 11px; text-transform: uppercase; color: #9ca3af; font-weight: 600;">Report Date</span>
+        <input type="date" id="dateSelector" class="control-input" value="2026-08-19">
+        <button id="btnNextDate" class="date-nav-btn" title="Next Day">▶</button>
+      </div>
+      <button id="btnOpenInputModal" class="btn btn-accent">✏️ Enter / Edit Data</button>
+      <button id="btnPrintReport" class="btn btn-primary">📄 Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- View Switcher -->
+  <div class="view-tabs-bar">
+    <button class="view-tab active" id="tabDailyReport">Daily Report (PDF Layout)</button>
+    <button class="view-tab" id="tabGroupView">Group View (5-Factory Comparison Dashboard)</button>
+  </div>
+
+  <!-- 5 Factory Switcher Tabs -->
+  <nav class="factory-tabs-container" id="factoryTabs"></nav>
+
+  <!-- ========================================================================= -->
+  <!-- 1. FULL DAILY REPORT VIEW -->
+  <!-- ========================================================================= -->
+  <main class="report-wrapper" id="viewContainerDaily">
+    <div class="report-paper">
+      
+      <div class="report-live-banner">
+        <div><span class="live-pill">LIVE</span> Multi-Factory Central System. 5 factories operate live simultaneously.</div>
+        <div id="liveDataHeaderDate">Data up to 19 Aug 2026</div>
+      </div>
+
+      <div class="report-header">
+        <div>
+          <div class="super-title">DAILY ENERGY, POWER & FUEL REPORT</div>
+          <h1 class="factory-title" id="reportFactoryName">COTTON CLUB BD LTD. (EXTENDED PART)</h1>
+          <div class="factory-address" id="reportFactoryAddress">Hatimara, Kashimpur, Gazipur</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="report-date-big" id="reportDateText">19 Aug 2026</div>
+          <div class="report-day" id="reportDayText">WEDNESDAY</div>
+        </div>
+      </div>
+
+      <!-- 01 POWER GENERATION -->
+      <div class="section-tag"><span>01 &nbsp; POWER GENERATION</span><span id="powerGenHeaderSummary">-</span></div>
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-title">GENERATOR GENERATION</div>
+          <div class="metric-main-val"><span id="cardGenKwh">-</span> <span class="metric-unit">kWh</span></div>
+          <div class="metric-subtext" id="cardGenSubtext">-</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">REB GENERATION</div>
+          <div class="metric-main-val"><span id="cardRebKwh">-</span> <span class="metric-unit">kWh</span></div>
+          <div class="metric-subtext" id="cardRebSubtext">-</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">SOLAR GENERATION</div>
+          <div class="metric-main-val"><span id="cardSolarKwh">-</span> <span class="metric-unit">kWh</span></div>
+          <div class="metric-subtext" id="cardSolarSubtext">-</div>
+        </div>
+        <div class="metric-card card-dark">
+          <div class="metric-title">TOTAL POWER GENERATION</div>
+          <div class="metric-main-val"><span id="cardTotalKwh">-</span> <span class="metric-unit">kWh</span></div>
+          <div class="metric-subtext" id="cardTotalSubtext">-</div>
+        </div>
+      </div>
+
+      <!-- 02 LOAD SHEDDING -->
+      <div class="section-tag"><span>02 &nbsp; LOAD SHEDDING</span><span id="sheddingHeaderNote">-</span></div>
+      <div class="shedding-card-big">
+        <div>
+          <div class="metric-title">LOAD SHEDDING TODAY</div>
+          <div class="shedding-big-val" id="cardSheddingTime">0h 00m</div>
+          <div class="metric-subtext" id="cardSheddingSubtext">0 episodes · 0% of the day</div>
+        </div>
+        <div class="shedding-stats">
+          <div><div class="stat-label">EPISODES</div><div class="stat-val" id="statEpisodes">0</div></div>
+          <div><div class="stat-label">SHARE OF DAY</div><div class="stat-val" id="statShareDay">0%</div></div>
+          <div id="statNightWindowGroup"><div class="stat-label">NIGHT WINDOW</div><div class="stat-val" id="statNightWindow">0h 00m</div></div>
+          <div><div class="stat-label">REB AVAILABLE</div><div class="stat-val" id="statRebAvailable">24h 00m</div></div>
+        </div>
+      </div>
+
+      <!-- 03 DIESEL STOCK & CONSUMPTION (Exact Match to Screenshot) -->
+      <div class="section-tag"><span>03 &nbsp; DIESEL STOCK & CONSUMPTION</span><span id="dieselStockHeaderSummary">CONSUMED TODAY 0 L · OPENING 0 L → CLOSING 0 L</span></div>
+      <div class="metrics-row-5">
+        <div class="metric-card">
+          <div class="metric-title">DIESEL OPENING STOCK</div>
+          <div class="metric-main-val"><span id="cardDieselOpening">0</span> <span class="metric-unit">L</span></div>
+          <div class="metric-subtext">Carried from previous day</div>
+        </div>
+        <div class="metric-card border-accent">
+          <div class="metric-title">GENERATOR DIESEL</div>
+          <div class="metric-main-val"><span id="cardDieselGen" style="color: #c2410c;">0</span> <span class="metric-unit">L</span></div>
+          <div class="metric-subtext" id="cardDieselGenSubtext">0.0 L per running hour · 0h 00m run</div>
+        </div>
+        <div class="metric-card border-accent">
+          <div class="metric-title">BOILER DIESEL</div>
+          <div class="metric-main-val"><span id="cardDieselBoiler" style="color: #c2410c;">0</span> <span class="metric-unit">L</span></div>
+          <div class="metric-subtext" id="cardDieselBoilerSubtext">0.0% of today's diesel</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">OTHERS — F/L, TRACTOR, VAN</div>
+          <div class="metric-main-val"><span id="cardDieselOthers" style="color: #d97706;">0</span> <span class="metric-unit">L</span></div>
+          <div class="metric-subtext">Fork lift · CNG tractor · covered van</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">DIESEL CLOSING STOCK</div>
+          <div class="metric-main-val"><span id="cardDieselClosing">0</span> <span class="metric-unit">L</span></div>
+          <div class="metric-subtext" id="cardDieselClosingSubtext">0.0 days cover · 0.0% held</div>
+        </div>
+      </div>
+
+      <!-- 04 GAS & FUEL COST (Exact Match to Screenshot) -->
+      <div class="section-tag"><span>04 &nbsp; GAS & FUEL COST</span><span id="fuelCostHeaderSummary">COST PER KWH ৳0.00 ON TOTAL GENERATION</span></div>
+      <div class="metrics-row" id="sec4Container">
+        <!-- Injected dynamically based on factory (CNG only vs Multi-gas) -->
+      </div>
+
+      <!-- LOAD PROFILE SUMMARY -->
+      <div style="background:#fafaf9; border:1px solid #e7e5e4; border-radius:8px; padding:12px 18px; margin-bottom:12px; font-size:12.5px; display:flex; justify-content:space-between;">
+        <div><span>LOAD PROFILE &nbsp; Peak instantaneous: </span><strong id="summaryPeakKw">-</strong><span id="summaryPeakTime"> (No entry recorded)</span></div>
+        <div><span>Average load: </span><strong id="summaryAvgKw">-</strong></div>
+        <div><span>Load factor: </span><strong id="summaryLoadFactor">0.0% · 24 h logged</strong></div>
+      </div>
+
+      <!-- 24-HOUR POWER AVAILABILITY TIMELINE -->
+      <div class="timeline-container">
+        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px; font-weight:600; color:#475569;">
+          <span>POWER AVAILABILITY - 24 HOUR VIEW</span>
+          <span id="timelineRebSummary">REB supply available 24h 00m</span>
+        </div>
+        <div class="timeline-bar" id="timelineBar"><div style="flex: 1; background: #e2e8f0;"></div></div>
+        <div class="timeline-axis"><span>08 AM</span><span>11 AM</span><span>02 PM</span><span>05 PM</span><span>08 PM</span><span>11 PM</span><span>02 AM</span><span>05 AM</span><span>08 AM</span></div>
+      </div>
+
+      <!-- 01 OUTAGE LOG TABLE -->
+      <div class="section-tag"><span>01 &nbsp; Load shedding log — REB outage episodes</span><span style="color:#64748b;" id="episodesHeaderTotal">Total 0h 00m</span></div>
+      <div class="report-table-card">
+        <table class="report-table">
+          <thead id="episodesTableHead"></thead>
+          <tbody id="episodesTableBody"></tbody>
+          <tfoot id="episodesTableFoot"></tfoot>
+        </table>
+      </div>
+
+      <!-- 02 DEPARTMENT ALLOCATION -->
+      <div class="section-tag"><span>02 &nbsp; Department allocation of outage & fuel</span><span id="deptNightWindowHeader"></span></div>
+      <div class="report-table-card">
+        <table class="report-table">
+          <thead id="deptTableHead"></thead>
+          <tbody id="deptTableBody"></tbody>
+          <tfoot id="deptTableFoot"></tfoot>
+        </table>
+      </div>
+
+      <!-- 03 24-HOUR LOG TABLE -->
+      <div class="section-tag"><span>03 &nbsp; 24-hour instantaneous load & generation log</span><span id="installedCapacityHeader">Installed Capacity 4,200 kW</span></div>
+      <div class="report-table-card" style="max-height: 480px; overflow-y: auto;">
+        <table class="report-table">
+          <thead id="hourlyTableHead"></thead>
+          <tbody id="hourlyTableBody"></tbody>
+          <tfoot id="hourlyTableFoot"></tfoot>
+        </table>
+      </div>
+
+      <!-- 04 GENERATION TABLE -->
+      <div class="section-tag" style="margin-top: 24px;"><span>04 &nbsp; Daily electricity generation (kWh)</span><span style="color:#64748b;">Day-end meter reading</span></div>
+      <div class="report-table-card" style="padding: 14px 18px;">
+        <table class="report-table" style="border:none;">
+          <thead id="genTableHead"></thead>
+          <tbody id="genTableBody"></tbody>
+        </table>
+        <div class="progress-share-bar" id="genShareBar"></div>
+      </div>
+
+      <!-- 05 & 06 DIESEL & STOCK GAUGE -->
+      <div class="grid-2col">
+        <div class="report-table-card" style="padding: 14px;">
+          <div class="section-tag"><span>05 &nbsp; Diesel consumption</span><span style="color:#64748b;">@ ৳111.35 / L</span></div>
+          <table class="report-table">
+            <tbody>
+              <tr><td><strong>Generator (DG-set)</strong></td><td class="text-right" id="sec5GenL">0 L</td><td class="text-right" id="sec5GenCost">৳0</td></tr>
+              <tr><td><strong>Boiler</strong></td><td class="text-right" id="sec5BoilerL">0 L</td><td class="text-right" id="sec5BoilerCost">৳0</td></tr>
+              <tr><td><strong>Forklift / Tractor / Van</strong></td><td class="text-right" id="sec5ForkliftL">0 L</td><td class="text-right" id="sec5ForkliftCost">৳0</td></tr>
+            </tbody>
+            <tfoot><tr class="total-row"><td>TOTAL DIESEL</td><td class="text-right" id="sec5TotalL">0 L</td><td class="text-right" id="sec5TotalCost">৳0</td></tr></tfoot>
+          </table>
+        </div>
+
+        <div class="report-table-card" style="padding: 14px;">
+          <div class="section-tag"><span>06 &nbsp; Diesel stock</span><span style="color:#64748b;">Closing = Opening + Received - Use</span></div>
+          <table class="report-table" style="margin-bottom:12px;">
+            <tbody>
+              <tr><td>Opening stock</td><td class="text-right" id="sec6OpeningL">0 L</td><td style="color:#0284c7; text-align:right; font-size:10px;">CARRIED FORWARD</td></tr>
+              <tr><td>Received today</td><td class="text-right" id="sec6ReceivedL">0 L</td><td class="text-right">৳0</td></tr>
+              <tr><td>Consumed today</td><td class="text-right" id="sec6ConsumedL">0 L</td><td class="text-right">৳0</td></tr>
+              <tr class="total-row"><td>CLOSING STOCK</td><td class="text-right" id="sec6ClosingL">0 L</td><td class="text-right" id="sec6ClosingCost">৳0 held</td></tr>
+            </tbody>
+          </table>
+          <div class="stock-kpi-box">
+            <div class="gauge-circle" id="stockGaugeCircle"><span class="gauge-text" id="stockGaugeText">0%</span></div>
+            <div>
+              <div style="font-size: 16px; font-weight: 800;" id="gaugeDaysCover">0.0 days cover</div>
+              <div style="font-size: 11px; color: #64748b;">Specific cons: <strong id="kpiSpecificCons">0.000 L/kWh</strong></div>
+              <div style="font-size: 11px; color: #64748b;">Diesel output: <strong id="kpiDieselOutput">0 kWh</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 07 GAS & BOILER -->
+      <div class="section-tag"><span>07 &nbsp; Gas, Boiler & Steam</span><span style="color:#64748b;" id="sec7GasSubtext">CNG: ৳43.00/m³</span></div>
+      <div class="report-table-card">
+        <table class="report-table">
+          <thead id="sec7TableHead"></thead>
+          <tbody id="sec7TableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- 08 MONTHLY REGISTER -->
+      <div class="section-tag" style="margin-top: 24px;"><span>08 &nbsp; Day-wise energy, fuel & stock register</span><span style="color:#64748b;">Saved days logged</span></div>
+      <div class="report-table-card" style="overflow-x: auto;">
+        <table class="report-table">
+          <thead>
+            <tr><th>DATE</th><th class="text-center">EP.</th><th class="text-right">LOAD SHEDDING</th><th class="text-right">NIGHT</th><th class="text-right">PEAK kW</th><th class="text-right">REB kWh</th><th class="text-right">DIESEL kWh</th><th class="text-right">SOLAR kWh</th><th class="text-right">SUPPLY kWh</th><th class="text-right">DIESEL L</th><th class="text-right">COST ৳</th><th class="text-right">CLOSING L</th></tr>
+          </thead>
+          <tbody id="monthlyRegisterBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- 2. GROUP VIEW (5-FACTORY COMPARISON DASHBOARD) -->
+  <!-- ========================================================================= -->
+  <main class="report-wrapper" id="viewContainerGroup" style="display: none;">
+    <div class="report-paper">
+      <div class="report-header">
+        <div>
+          <div class="super-title" style="color: #c2410c;">GROUP VIEW — ALL FACTORIES</div>
+          <h1 class="factory-title" style="font-size: 28px;">Cotton Club Group</h1>
+          <div class="factory-address" id="groupReportingStatus" style="font-weight: 600; color: #0284c7;">5 Factories Overview</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="report-date-big" id="grpDateText">19 Aug 2026</div>
+          <div class="report-day" id="grpDayText">WEDNESDAY</div>
+        </div>
+      </div>
+
+      <!-- 01 GROUP POSITION (8 CARDS) -->
+      <div class="section-tag"><span>01 &nbsp; GROUP POSITION</span><span>CONSOLIDATED GROUP TOTALS</span></div>
+      <div class="metrics-row-6">
+        <div class="metric-card card-dark"><div class="metric-title">TOTAL SUPPLY</div><div class="metric-main-val"><span id="grpTotalSupply">-</span> <span class="metric-unit">kWh</span></div></div>
+        <div class="metric-card" style="border-top: 3px solid #3b82f6;"><div class="metric-title">REB (GRID)</div><div class="metric-main-val"><span id="grpReb">-</span> <span class="metric-unit">kWh</span></div></div>
+        <div class="metric-card" style="border-top: 3px solid #ef4444;"><div class="metric-title">GENERATORS</div><div class="metric-main-val"><span id="grpGen">-</span> <span class="metric-unit">kWh</span></div></div>
+        <div class="metric-card" style="border-top: 3px solid #eab308;"><div class="metric-title">SOLAR</div><div class="metric-main-val"><span id="grpSolar">-</span> <span class="metric-unit">kWh</span></div></div>
+        <div class="metric-card" style="border-top: 3px solid #f97316;"><div class="metric-title">DIESEL CONSUMED</div><div class="metric-main-val"><span id="grpDieselL">-</span> <span class="metric-unit">L</span></div></div>
+        <div class="metric-card" style="border-top: 3px solid #10b981;"><div class="metric-title">DIESEL STOCK HELD</div><div class="metric-main-val"><span id="grpClosingL">-</span> <span class="metric-unit">L</span></div></div>
+      </div>
+
+      <div class="metrics-row" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px;">
+        <div class="metric-card card-dark"><div class="metric-title">TOTAL FUEL COST TODAY</div><div class="metric-main-val"><span id="grpEnergyCost">৳0</span></div></div>
+        <div class="metric-card"><div class="metric-title">GROUP COST / KWH</div><div class="metric-main-val"><span id="grpCostPerKwh">৳0.00</span> <span class="metric-unit">/ kWh</span></div></div>
+      </div>
+
+      <!-- 01 FACTORY COMPARISON TABLE -->
+      <div class="section-tag"><span>01 &nbsp; Factory comparison</span><span>Click any factory to open detail</span></div>
+      <div class="report-table-card" style="overflow-x: auto;">
+        <table class="report-table">
+          <thead>
+            <tr><th>FACTORY</th><th class="text-right">SUPPLY kWh</th><th class="text-right">REB %</th><th class="text-right">GEN %</th><th class="text-right">SOLAR %</th><th class="text-right">DIESEL L</th><th class="text-right">L/kWh</th><th class="text-right">PEAK kW</th><th class="text-right">LOAD FACTOR</th><th class="text-right">SHEDDING</th><th class="text-right">COST ৳</th><th class="text-right">৳/kWh</th></tr>
+          </thead>
+          <tbody id="groupComparisonBody"></tbody>
+          <tfoot id="groupComparisonFooter"></tfoot>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MANUAL DATA ENTRY MODAL (5 TABS) -->
+  <!-- ========================================================================= -->
+  <div class="drawer-overlay" id="inputModalOverlay">
+    <div class="drawer-modal">
+      <div class="drawer-header">
+        <span id="modalFactoryTitle">Manual Data Entry</span>
+        <button style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;" id="btnCloseModal">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        
+        <div class="modal-tab-bar">
+          <button class="modal-tab-btn active" data-tab="tab-hourly">24-Hour Hourly Log</button>
+          <button class="modal-tab-btn" data-tab="tab-episodes">Outage Episodes</button>
+          <button class="modal-tab-btn" data-tab="tab-stock">Stock & Fuel Rates</button>
+          <button class="modal-tab-btn" data-tab="tab-departments">Department Shares & Shift</button>
+          <button class="modal-tab-btn" data-tab="tab-meters">Day-End Meters & Gas</button>
+        </div>
+
+        <!-- TAB 1: 24-HOUR HOURLY LOG -->
+        <div class="modal-tab-content active" id="tab-hourly">
+          <div style="font-weight: 700; margin-bottom: 8px; font-size: 13px;">24-Hour Instantaneous Hourly kW Readings</div>
+          <div style="max-height: 420px; overflow-y: auto;">
+            <table class="input-hourly-table">
+              <thead id="inputModalHourlyHead"></thead>
+              <tbody id="inputModalHourlyBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: OUTAGE EPISODES -->
+        <div class="modal-tab-content" id="tab-episodes">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div style="font-weight: 700; font-size: 13px;">Load Shedding (REB Outage Episodes)</div>
+            <button class="btn btn-primary" id="btnAddEpisodeBtn">+ Add Episode</button>
+          </div>
+          <table class="input-hourly-table">
+            <thead>
+              <tr><th>#</th><th>REB Off (Start)</th><th>REB On (End)</th><th>Diesel Share (L)</th><th>Action</th></tr>
+            </thead>
+            <tbody id="inputModalEpisodesBody"></tbody>
+          </table>
+        </div>
+
+        <!-- TAB 3: STOCK & RATES -->
+        <div class="modal-tab-content" id="tab-stock">
+          <div style="font-weight: 700; margin-bottom: 12px; font-size: 13px;">Diesel Stock & Fuel Prices</div>
+          <div class="form-grid-3">
+            <div class="form-group"><label>Diesel Opening Stock (L)</label><input type="number" id="inpDieselOpening" class="form-control" value="0"></div>
+            <div class="form-group"><label>Diesel Received Today (L)</label><input type="number" id="inpDieselReceived" class="form-control" value="0"></div>
+            <div class="form-group"><label>Generator Diesel (L)</label><input type="number" id="inpDieselGen" class="form-control" value="0"></div>
+            <div class="form-group"><label>Boiler Diesel (L)</label><input type="number" id="inpDieselBoiler" class="form-control" value="0"></div>
+            <div class="form-group"><label>Others — F/L, Tractor, Van (L)</label><input type="number" id="inpDieselForklift" class="form-control" value="0"></div>
+            <div class="form-group"><label>Diesel Price (৳ / L)</label><input type="number" step="0.01" id="inpDieselPrice" class="form-control" value="111.35"></div>
+            <div class="form-group"><label>CNG Price (৳ / m³)</label><input type="number" step="0.01" id="inpCngPrice" class="form-control" value="43.00"></div>
+            <div class="form-group" id="groupModalNgPrice"><label>Natural Gas Price (৳ / m³)</label><input type="number" step="0.01" id="inpNgPrice" class="form-control" value="30.75"></div>
+            <div class="form-group" id="groupModalLpgPrice"><label>LPG Price (৳ / kg)</label><input type="number" step="0.01" id="inpLpgPrice" class="form-control" value="115.00"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: DEPARTMENT SHARES & SHIFT -->
+        <div class="modal-tab-content" id="tab-departments">
+          <div id="modalDeptContainer"></div>
+        </div>
+
+        <!-- TAB 5: DAY-END METERS & GAS -->
+        <div class="modal-tab-content" id="tab-meters">
+          <div style="font-weight: 700; margin-bottom: 8px; font-size: 13px;">Day-End Meter Generation (kWh)</div>
+          <div class="form-grid-3" id="modalMetersGrid"></div>
+
+          <div style="font-weight: 700; margin: 16px 0 8px 0; font-size: 13px;">Gas Consumption & Steam Output</div>
+          <div class="form-grid-3" id="modalGasGrid"></div>
+        </div>
+
+      </div>
+
+      <div class="drawer-footer">
+        <button class="btn btn-secondary" id="btnCancelModal">Cancel</button>
+        <button class="btn btn-primary" id="btnSaveData">💾 Save & Recalculate</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FACTORIES = [
+      { id: "factory-1", name: "COTTON CLUB BD LTD. (EXTENDED PART)", address: "Hatimara, Kashimpur, Gazipur", dg: ["DG-1", "DG-3", "DG-4"], deptType: "knit_garm", gasType: "cng_only" },
+      { id: "factory-2", name: "COTTON CLUB BD LTD.", address: "Jarun, Kashimpur, Gazipur", dg: ["DG-1", "DG-2", "DG-3"], gg: ["GG-1", "GG-2", "GG-3", "GG-4"], deptType: "composite", gasType: "all" },
+      { id: "factory-3", name: "Tropical Knitex Ltd.", address: "Chandra, Kaliakoir, Gazipur", dg: ["DG-1", "DG-2", "DG-3"], gg: ["GG-1", "GG-2", "GG-3", "GG-4"], deptType: "composite", gasType: "all" },
+      { id: "factory-4", name: "Noor Checks and Stripes Ltd.", address: "5, Bishaiya Kuribari, Mirzapur, Gazipur", dg: ["DG-1", "DG-2", "DG-3"], gg: ["GG-1", "GG-2", "GG-3", "GG-4"], deptType: "composite", gasType: "all" },
+      { id: "factory-5", name: "Cotton Clothing (bd) Ltd", address: "Kazi tower, Sataish Rd, Tongi 1712", dg: ["DG-1", "DG-2", "DG-3", "DG-4"], deptType: "garm_only", gasType: "cng_only" }
+    ];
+
+    const COMPOSITE_DEPTS = [
+      "1. Regular Dyeing",
+      "2. Dyeing Finishing",
+      "3. Seamless (Dyeing,Knitting &Garments)",
+      "4. Regular knitting",
+      "5. Regular garments (building 01)",
+      "6. Regular garments (building 10A)",
+      "7. Washing (12C)",
+      "8. Washing (building 06)"
+    ];
+
+    const HOURS = ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM", "08:00 PM", "09:00 PM", "10:00 PM", "11:00 PM", "12:00 AM", "01:00 AM", "02:00 AM", "03:00 AM", "04:00 AM", "05:00 AM", "06:00 AM", "07:00 AM"];
+
+    let currentFactoryId = "factory-1";
+    let currentDate = "2026-08-19";
+    let currentView = "daily";
+
+    const INITIAL_DATA = {
+      "factory-1": {
+        "2026-08-19": {
+          isSaved: true,
+          rebKwh: 0,
+          dgKwh: { "DG-1": 0, "DG-3": 0, "DG-4": 0 },
+          ggKwh: {},
+          solarKwh: 0,
+          dieselOpening: 15138,
+          dieselReceived: 0,
+          dieselGen: 3489,
+          dieselBoiler: 780,
+          dieselForklift: 80,
+          dieselPrice: 111.35,
+          cngPrice: 43.00,
+          ngPrice: 30.75,
+          lpgPrice: 115.00,
+          cngM3: 0,
+          ngM3: 0,
+          lpgKg: 0,
+          steamKg: 0,
+          garmentsShiftEnd: "24:00",
+          nightMode: "cutting_on",
+          knitPct: 85,
+          garmPct: 15,
+          genPct: 54,
+          deptShares: {},
+          episodes: [
+            { start: "08:10", end: "09:40", diesel: 474 },
+            { start: "11:10", end: "12:22", diesel: 379 },
+            { start: "14:30", end: "16:30", diesel: 631 },
+            { start: "17:16", end: "18:55", diesel: 521 },
+            { start: "22:57", end: "00:33", diesel: 505 },
+            { start: "03:00", end: "04:36", diesel: 505 },
+            { start: "06:30", end: "08:00", diesel: 474 }
+          ],
+          hourly: {}
+        }
+      },
+      "factory-2": {},
+      "factory-3": {},
+      "factory-4": {},
+      "factory-5": {}
+    };
+
+    let APP_DATA = INITIAL_DATA;
+    try {
+      const stored = localStorage.getItem("cotton_club_master_db_v8");
+      if (stored) {
+        APP_DATA = JSON.parse(stored);
+        if (!APP_DATA["factory-1"]) APP_DATA["factory-1"] = {};
+        if (!APP_DATA["factory-1"]["2026-08-19"]) {
+          APP_DATA["factory-1"]["2026-08-19"] = INITIAL_DATA["factory-1"]["2026-08-19"];
+        }
+      }
+    } catch(e) {
+      APP_DATA = INITIAL_DATA;
+    }
+
+    // SERVER SYNC FUNCTIONS
+    async function syncFromServer() {
+      try {
+        const res = await fetch('/api/records');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.records) {
+            APP_DATA = data.records;
+            if (!APP_DATA["factory-1"]) APP_DATA["factory-1"] = {};
+            if (!APP_DATA["factory-1"]["2026-08-19"]) {
+              APP_DATA["factory-1"]["2026-08-19"] = INITIAL_DATA["factory-1"]["2026-08-19"];
+            }
+            localStorage.setItem("cotton_club_master_db_v8", JSON.stringify(APP_DATA));
+            document.getElementById("liveSyncStatus").innerHTML = `<span class="pulse-dot"></span> LIVE SYNC ACTIVE`;
+            renderAll();
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function sendSaveToServer(fId, dStr, record) {
+      try {
+        await fetch('/api/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ factoryId: fId, date: dStr, dailyRecord: record })
+        });
+      } catch (e) {}
+    }
+
+    setInterval(syncFromServer, 5000);
+
+    function getFactoryRecord(fId, date) {
+      if (!APP_DATA[fId]) APP_DATA[fId] = {};
+      if (!APP_DATA[fId][date]) {
+        return {
+          isSaved: false,
+          rebKwh: 0, dgKwh: {}, ggKwh: {}, solarKwh: 0,
+          dieselOpening: 0, dieselReceived: 0, dieselGen: 0, dieselBoiler: 0, dieselForklift: 0,
+          dieselPrice: 111.35, ngPrice: 30.75, lpgPrice: 115, cngPrice: 43,
+          cngM3: 0, ngM3: 0, lpgKg: 0, steamKg: 0,
+          garmentsShiftEnd: "24:00",
+          nightMode: "cutting_on",
+          knitPct: 85, garmPct: 15, genPct: 54,
+          deptShares: {
+            "1. Regular Dyeing": 12.5,
+            "2. Dyeing Finishing": 12.5,
+            "3. Seamless (Dyeing,Knitting &Garments)": 12.5,
+            "4. Regular knitting": 12.5,
+            "5. Regular garments (building 01)": 12.5,
+            "6. Regular garments (building 10A)": 12.5,
+            "7. Washing (12C)": 12.5,
+            "8. Washing (building 06)": 12.5
+          },
+          episodes: [],
+          hourly: {}
+        };
+      }
+      return APP_DATA[fId][date];
+    }
+
+    function parseMin(t) {
+      if (!t) return 0;
+      const parts = t.split(":");
+      return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+    }
+
+    function fmtDuration(min) {
+      if (!min || min <= 0) return "0h 00m";
+      const h = Math.floor(min / 60), m = min % 60;
+      return `${h}h ${m < 10 ? '0' + m : m}m`;
+    }
+
+    function calcNightOverlap(start, end, shiftEnd = "24:00") {
+      let s = parseMin(start), e = parseMin(end);
+      if (e < s) e += 24 * 60;
+      let nightStart = parseMin(shiftEnd);
+      if (nightStart === 24 * 60) nightStart = 0;
+      let overlap = 0;
+      for (let m = s; m < e; m++) {
+        const mod = m % (24 * 60);
+        if (nightStart === 0) {
+          if (mod < 8 * 60) overlap++;
+        } else {
+          if (mod >= nightStart || mod < 8 * 60) overlap++;
+        }
+      }
+      return overlap;
+    }
+
+    function formatDateText(dStr) {
+      const parts = dStr.split("-");
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const days = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+      return {
+        fullText: `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`,
+        dayText: days[d.getDay()]
+      };
+    }
+
+    function shiftDate(offset) {
+      const parts = currentDate.split("-");
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setDate(d.getDate() + offset);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      currentDate = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("dateSelector").value = currentDate;
+      renderAll();
+    }
+
+    function renderTabs() {
+      const tabs = document.getElementById("factoryTabs");
+      tabs.innerHTML = "";
+      if (currentView === "group") { tabs.style.display = "none"; return; }
+      tabs.style.display = "flex";
+      FACTORIES.forEach((f, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `factory-tab ${f.id === currentFactoryId ? 'active' : ''}`;
+        btn.textContent = `Unit ${idx+1}: ${f.name}`;
+        btn.onclick = () => { currentFactoryId = f.id; renderAll(); };
+        tabs.appendChild(btn);
+      });
+    }
+
+    function renderAll() {
+      renderTabs();
+      const f = FACTORIES.find(x => x.id === currentFactoryId) || FACTORIES[0];
+      const d = getFactoryRecord(currentFactoryId, currentDate);
+      const isGg = f.gg && f.gg.length > 0;
+      const dateInfo = formatDateText(currentDate);
+
+      document.getElementById("reportFactoryName").textContent = f.name;
+      document.getElementById("reportFactoryAddress").textContent = f.address;
+      document.getElementById("reportDateText").textContent = dateInfo.fullText;
+      document.getElementById("reportDayText").textContent = dateInfo.dayText;
+      document.getElementById("grpDateText").textContent = dateInfo.fullText;
+      document.getElementById("grpDayText").textContent = dateInfo.dayText;
+      document.getElementById("liveDataHeaderDate").textContent = `Data up to ${dateInfo.fullText}`;
+      document.getElementById("modalFactoryTitle").textContent = `Manual Data Entry — ${f.name} [${dateInfo.fullText}]`;
+      document.getElementById("dateSelector").value = currentDate;
+
+      let totalGenKwh = 0;
+      f.dg.forEach(dg => totalGenKwh += (d.dgKwh[dg] || 0));
+      if (isGg) f.gg.forEach(gg => totalGenKwh += (d.ggKwh[gg] || 0));
+
+      const rebKwh = d.rebKwh || 0;
+      const solarKwh = d.solarKwh || 0;
+      const totalSupply = rebKwh + totalGenKwh + solarKwh;
+      const selfGen = totalGenKwh + solarKwh;
+      const selfPct = totalSupply > 0 ? ((selfGen / totalSupply) * 100).toFixed(1) : "0.0";
+      const rebPct = totalSupply > 0 ? ((rebKwh / totalSupply) * 100).toFixed(1) : "0.0";
+      const genPct = totalSupply > 0 ? ((totalGenKwh / totalSupply) * 100).toFixed(1) : "0.0";
+      const solarPct = totalSupply > 0 ? ((solarKwh / totalSupply) * 100).toFixed(2) : "0.00";
+
+      let totalOutageMin = 0, totalNightMin = 0, epDieselSum = 0;
+      const isFactory1 = (f.id === "factory-1");
+      const shiftEnd = isFactory1 ? (d.garmentsShiftEnd || "24:00") : "24:00";
+      if (d.episodes && d.episodes.length > 0) {
+        d.episodes.forEach(ep => {
+          let s = parseMin(ep.start), e = parseMin(ep.end);
+          if (e < s) e += 24 * 60;
+          totalOutageMin += (e - s);
+          if (isFactory1) {
+            totalNightMin += calcNightOverlap(ep.start, ep.end, shiftEnd);
+          }
+          epDieselSum += (Number(ep.diesel) || 0);
+        });
+      }
+      const totalDieselGenL = (d.dieselGen !== undefined && d.dieselGen !== null && Number(d.dieselGen) > 0)
+        ? Number(d.dieselGen)
+        : epDieselSum;
+
+      const dieselPrice = d.dieselPrice || 111.35;
+      const totalDieselCost = totalDieselGenL * dieselPrice;
+      const cngCost = (d.cngM3 || 0) * (d.cngPrice || 43.00);
+      const ngCost = (d.ngM3 || 0) * (d.ngPrice || 30.75);
+      const lpgCost = (d.lpgKg || 0) * (d.lpgPrice || 115.00);
+
+      let totalCostToday = totalDieselCost;
+      if (f.gasType === "cng_only") {
+        totalCostToday += cngCost;
+      } else {
+        totalCostToday += (cngCost + ngCost + lpgCost);
+      }
+
+      const costPerKwh = totalSupply > 0 ? (totalCostToday / totalSupply).toFixed(2) : "0.00";
+
+      const dieselOpening = d.dieselOpening || 0;
+      const dieselReceived = d.dieselReceived || 0;
+      const dieselBoiler = d.dieselBoiler || 0;
+      const dieselForklift = d.dieselForklift || 0;
+      const totalDieselConsumed = totalDieselGenL + dieselBoiler + dieselForklift;
+      const dieselClosing = d.isSaved ? (dieselOpening + dieselReceived - totalDieselConsumed) : 0;
+
+      // Section 01
+      if (d.isSaved) {
+        document.getElementById("powerGenHeaderSummary").textContent = `${totalSupply.toLocaleString()} kWh TOTAL · ${selfPct}% SELF-GENERATED`;
+        document.getElementById("cardGenKwh").textContent = totalGenKwh.toLocaleString();
+        document.getElementById("cardRebKwh").textContent = rebKwh.toLocaleString();
+        document.getElementById("cardSolarKwh").textContent = solarKwh.toLocaleString();
+        document.getElementById("cardTotalKwh").textContent = totalSupply.toLocaleString();
+        document.getElementById("cardGenSubtext").textContent = `${genPct}% of total`;
+        document.getElementById("cardRebSubtext").textContent = `${rebPct}% of total · grid import`;
+        document.getElementById("cardSolarSubtext").textContent = `${solarPct}% of total`;
+        document.getElementById("cardTotalSubtext").textContent = `Own ${selfGen.toLocaleString()} kWh (${selfPct}%) · REB ${rebKwh.toLocaleString()} kWh`;
+      } else {
+        document.getElementById("powerGenHeaderSummary").textContent = "NO DATA ENTERED FOR THIS DATE";
+        document.getElementById("cardGenKwh").textContent = "-";
+        document.getElementById("cardRebKwh").textContent = "-";
+        document.getElementById("cardSolarKwh").textContent = "-";
+        document.getElementById("cardTotalKwh").textContent = "-";
+        document.getElementById("cardGenSubtext").textContent = "Click 'Enter / Edit Data'";
+        document.getElementById("cardRebSubtext").textContent = "Click 'Enter / Edit Data'";
+        document.getElementById("cardSolarSubtext").textContent = "Click 'Enter / Edit Data'";
+        document.getElementById("cardTotalSubtext").textContent = "Click 'Enter / Edit Data'";
+      }
+
+      // Section 02 Load Shedding
+      document.getElementById("cardSheddingTime").textContent = d.isSaved ? fmtDuration(totalOutageMin) : "0h 00m";
+      document.getElementById("statEpisodes").textContent = d.isSaved ? (d.episodes ? d.episodes.length : 0) : 0;
+      document.getElementById("statShareDay").textContent = d.isSaved ? `${Math.round((totalOutageMin / (24*60))*100)}%` : "0%";
+      document.getElementById("statNightWindow").textContent = (d.isSaved && isFactory1) ? fmtDuration(totalNightMin) : (isFactory1 ? "0h 00m" : "-");
+      document.getElementById("statRebAvailable").textContent = d.isSaved ? fmtDuration(Math.max(0, 24*60 - totalOutageMin)) : "24h 00m";
+
+      // Section 03 Diesel (Matching Screenshot)
+      document.getElementById("dieselStockHeaderSummary").textContent = d.isSaved ? `CONSUMED TODAY ${totalDieselConsumed.toLocaleString()} L · OPENING ${dieselOpening.toLocaleString()} L → CLOSING ${dieselClosing.toLocaleString()} L` : "CONSUMED TODAY 0 L · OPENING 0 L → CLOSING 0 L";
+      document.getElementById("cardDieselOpening").textContent = d.isSaved ? dieselOpening.toLocaleString() : "0";
+      document.getElementById("cardDieselGen").textContent = d.isSaved ? totalDieselGenL.toLocaleString() : "0";
+      document.getElementById("cardDieselBoiler").textContent = d.isSaved ? dieselBoiler.toLocaleString() : "0";
+      document.getElementById("cardDieselOthers").textContent = d.isSaved ? dieselForklift.toLocaleString() : "0";
+      document.getElementById("cardDieselClosing").textContent = d.isSaved ? dieselClosing.toLocaleString() : "0";
+
+      const runHours = totalOutageMin / 60;
+      const lPerHr = (runHours > 0 && totalDieselGenL > 0) ? (totalDieselGenL / runHours).toFixed(1) : "0.0";
+      document.getElementById("cardDieselGenSubtext").textContent = `${lPerHr} L per running hour · ${fmtDuration(totalOutageMin)} run`;
+
+      const boilerPct = totalDieselConsumed > 0 ? ((dieselBoiler / totalDieselConsumed) * 100).toFixed(1) : "0.0";
+      document.getElementById("cardDieselBoilerSubtext").textContent = `${boilerPct}% of today's diesel`;
+
+      const totalAvail = dieselOpening + dieselReceived;
+      const closingPct = totalAvail > 0 ? ((dieselClosing / totalAvail) * 100).toFixed(1) : "0.0";
+      const daysCover = totalDieselConsumed > 0 ? (dieselClosing / totalDieselConsumed).toFixed(1) : "0.0";
+      document.getElementById("cardDieselClosingSubtext").textContent = `${daysCover} days cover · ${closingPct}% of ${totalAvail.toLocaleString()} L available today`;
+
+      // Section 04 Cost (Matching Screenshot)
+      document.getElementById("fuelCostHeaderSummary").textContent = `COST PER KWH ৳${costPerKwh} ON TOTAL GENERATION`;
+      renderSection04Cards(f, d, totalDieselCost, cngCost, ngCost, lpgCost, totalCostToday);
+
+      // Section 05 & 06
+      document.getElementById("sec5GenL").textContent = `${totalDieselGenL.toLocaleString()} L`;
+      document.getElementById("sec5GenCost").textContent = `৳${Math.round(totalDieselCost).toLocaleString()}`;
+      document.getElementById("sec5BoilerL").textContent = `${dieselBoiler.toLocaleString()} L`;
+      document.getElementById("sec5BoilerCost").textContent = `৳${Math.round(dieselBoiler * dieselPrice).toLocaleString()}`;
+      document.getElementById("sec5ForkliftL").textContent = `${dieselForklift.toLocaleString()} L`;
+      document.getElementById("sec5ForkliftCost").textContent = `৳${Math.round(dieselForklift * dieselPrice).toLocaleString()}`;
+      document.getElementById("sec5TotalL").textContent = `${totalDieselConsumed.toLocaleString()} L`;
+      document.getElementById("sec5TotalCost").textContent = `৳${Math.round(totalDieselConsumed * dieselPrice).toLocaleString()}`;
+
+      document.getElementById("sec6OpeningL").textContent = `${dieselOpening.toLocaleString()} L`;
+      document.getElementById("sec6ReceivedL").textContent = `${dieselReceived.toLocaleString()} L`;
+      document.getElementById("sec6ConsumedL").textContent = `${totalDieselConsumed.toLocaleString()} L`;
+      document.getElementById("sec6ClosingL").textContent = `${dieselClosing.toLocaleString()} L`;
+      document.getElementById("sec6ClosingCost").textContent = `৳${Math.round(dieselClosing * dieselPrice).toLocaleString()} held`;
+
+      const stockPct = totalAvail > 0 ? Math.min(100, Math.round((dieselClosing / totalAvail) * 100)) : 0;
+      document.getElementById("stockGaugeCircle").style.setProperty("--gauge-deg", `${(stockPct / 100) * 360}deg`);
+      document.getElementById("stockGaugeText").textContent = `${stockPct}%`;
+      document.getElementById("gaugeDaysCover").textContent = `${daysCover} days cover`;
+      const specCons = totalGenKwh > 0 ? (totalDieselGenL / totalGenKwh).toFixed(3) : "0.000";
+      document.getElementById("kpiSpecificCons").textContent = `${specCons} L/kWh`;
+      document.getElementById("kpiDieselOutput").textContent = `${totalGenKwh.toLocaleString()} kWh`;
+
+      // Section 07 Table
+      renderSection07Table(f, d, totalDieselGenL, cngCost, ngCost, lpgCost);
+
+      renderTimeline(f, d);
+      renderEpisodesTable(f, d);
+      renderDepartments(f, d, totalNightMin, totalOutageMin, totalDieselGenL, dieselPrice);
+      renderHourlyTable(f, d);
+      renderGenerationTable(f, d, rebKwh, totalGenKwh, solarKwh, totalSupply, rebPct, genPct, solarPct);
+      renderMonthRegister();
+      renderGroupView();
+    }
+
+    function renderTimeline(f, d) {
+      const bar = document.getElementById("timelineBar");
+      if (!bar) return;
+      bar.innerHTML = "";
+      if (!d.isSaved || !d.episodes || d.episodes.length === 0) {
+        bar.innerHTML = `<div style="flex: 1; background: #e2e8f0;"></div>`;
+        document.getElementById("timelineRebSummary").textContent = "REB supply available 24h 00m";
+        return;
+      }
+
+      const isFactory1 = (f.id === "factory-1");
+      const shiftEnd = isFactory1 ? (d.garmentsShiftEnd || "24:00") : "24:00";
+      let nightStart = parseMin(shiftEnd);
+      if (nightStart === 24 * 60) nightStart = 0;
+
+      const isOutage = new Array(1440).fill(0); // 0 = REB, 1 = general, 2 = night
+      let totalOutageMin = 0;
+
+      d.episodes.forEach(ep => {
+        let s = parseMin(ep.start);
+        let e = parseMin(ep.end);
+        if (e < s) e += 24 * 60;
+        totalOutageMin += (e - s);
+
+        for (let m = s; m < e; m++) {
+          const mod = m % 1440;
+          const tIdx = (mod - 480 + 1440) % 1440;
+          const isNight = (nightStart === 0) ? (mod < 8 * 60) : (mod >= nightStart || mod < 8 * 60);
+          isOutage[tIdx] = (isFactory1 && isNight) ? 2 : 1;
+        }
+      });
+
+      let segments = [];
+      let curType = isOutage[0];
+      let curLen = 1;
+      for (let i = 1; i < 1440; i++) {
+        if (isOutage[i] === curType) {
+          curLen++;
+        } else {
+          segments.push({ type: curType, len: curLen });
+          curType = isOutage[i];
+          curLen = 1;
+        }
+      }
+      segments.push({ type: curType, len: curLen });
+
+      segments.forEach(seg => {
+        const div = document.createElement("div");
+        div.style.flex = seg.len;
+        if (seg.type === 0) {
+          div.style.background = "#cbd5e1";
+          div.title = `REB supply on: ${fmtDuration(seg.len)}`;
+        } else if (seg.type === 1) {
+          div.style.background = "#c2410c";
+          div.title = `Outage - general: ${fmtDuration(seg.len)}`;
+        } else {
+          div.style.background = "#1e3a8a";
+          div.title = `Outage - night window: ${fmtDuration(seg.len)}`;
+        }
+        bar.appendChild(div);
+      });
+
+      const rebMin = Math.max(0, 1440 - totalOutageMin);
+      document.getElementById("timelineRebSummary").textContent = `REB supply available ${fmtDuration(rebMin)}`;
+    }
+
+    function renderSection04Cards(f, d, dieselCost, cngCost, ngCost, lpgCost, totalCost) {
+      const container = document.getElementById("sec4Container");
+      if (f.gasType === "cng_only") {
+        container.innerHTML = `
+          <div class="metric-card">
+            <div class="metric-title">TOTAL CNG CONSUMPTION — BOILER</div>
+            <div class="metric-main-val"><span>${(d.cngM3 || 0).toLocaleString()}</span> <span class="metric-unit">m³</span></div>
+            <div class="metric-subtext">${(d.cngM3 || 0) > 0 ? 'CNG boiler logged' : 'No gas recorded'}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">DIESEL COST TODAY</div>
+            <div class="metric-main-val" style="color: #c2410c;">৳${Math.round(dieselCost).toLocaleString()}</div>
+            <div class="metric-subtext">@ ৳${d.dieselPrice || 111.35} / L</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">CNG COST TODAY</div>
+            <div class="metric-main-val">৳${Math.round(cngCost).toLocaleString()}</div>
+            <div class="metric-subtext">@ ৳${d.cngPrice || 43.00} / m³</div>
+          </div>
+          <div class="metric-card card-dark">
+            <div class="metric-title">TOTAL FUEL COST TODAY</div>
+            <div class="metric-main-val" style="color: #ef4444;">৳${Math.round(totalCost).toLocaleString()}</div>
+            <div class="metric-subtext">Diesel ৳${Math.round(dieselCost).toLocaleString()} + CNG ৳${Math.round(cngCost).toLocaleString()}</div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="metric-card">
+            <div class="metric-title">DIESEL COST TODAY</div>
+            <div class="metric-main-val">৳${Math.round(dieselCost).toLocaleString()}</div>
+            <div class="metric-subtext">@ ৳${d.dieselPrice || 111.35} / L</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">NATURAL GAS (NG) COST</div>
+            <div class="metric-main-val">৳${Math.round(ngCost).toLocaleString()}</div>
+            <div class="metric-subtext">@ ৳${d.ngPrice || 30.75} / m³</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">LPG COST</div>
+            <div class="metric-main-val">৳${Math.round(lpgCost).toLocaleString()}</div>
+            <div class="metric-subtext">@ ৳${d.lpgPrice || 115.00} / kg</div>
+          </div>
+          <div class="metric-card card-dark">
+            <div class="metric-title">TOTAL FUEL COST TODAY</div>
+            <div class="metric-main-val">৳${Math.round(totalCost).toLocaleString()}</div>
+            <div class="metric-subtext">Diesel + NG + LPG + CNG</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderSection07Table(f, d, dieselGenL, cngCost, ngCost, lpgCost) {
+      const thead = document.getElementById("sec7TableHead");
+      const tbody = document.getElementById("sec7TableBody");
+      if (f.gasType === "cng_only") {
+        document.getElementById("sec7GasSubtext").textContent = `CNG: ৳${d.cngPrice || 43.00}/m³`;
+        thead.innerHTML = `<tr><th>CNG BOILER (m³)</th><th>CNG COST (৳)</th><th>STEAM PRODUCED (kg)</th><th>DIESEL - GEN (L)</th></tr>`;
+        tbody.innerHTML = `<tr><td>${(d.cngM3||0).toLocaleString()}</td><td>৳${Math.round(cngCost).toLocaleString()}</td><td>${(d.steamKg||0).toLocaleString()}</td><td>${dieselGenL.toLocaleString()} L</td></tr>`;
+      } else {
+        document.getElementById("sec7GasSubtext").textContent = `NG: ৳30.75/m³ · LPG: ৳115/kg · CNG: ৳43/m³`;
+        thead.innerHTML = `<tr><th>NG (m³)</th><th>LPG (kg)</th><th>CNG (BOILER)</th><th>TOTAL GAS COST</th><th>STEAM kg</th><th>DIESEL - GEN</th></tr>`;
+        tbody.innerHTML = `<tr><td>${(d.ngM3||0).toLocaleString()}</td><td>${(d.lpgKg||0).toLocaleString()}</td><td>${(d.cngM3||0).toLocaleString()}</td><td>৳${Math.round(cngCost + ngCost + lpgCost).toLocaleString()}</td><td>${(d.steamKg||0).toLocaleString()}</td><td>${dieselGenL.toLocaleString()} L</td></tr>`;
+      }
+    }
+
+    function renderEpisodesTable(f, d) {
+      const isFactory1 = (f.id === "factory-1");
+      const thead = document.getElementById("episodesTableHead");
+      if (thead) {
+        thead.innerHTML = isFactory1 
+          ? `<tr><th>#</th><th>REB OFF (START)</th><th>REB ON (END)</th><th class="text-right">DURATION</th><th class="text-right">GENSET RAN</th><th class="text-right">NIGHT WINDOW</th><th class="text-right">DIESEL SHARE</th></tr>`
+          : `<tr><th>#</th><th>REB OFF (START)</th><th>REB ON (END)</th><th class="text-right">DURATION</th><th class="text-right">GENSET RAN</th><th class="text-right">DIESEL SHARE</th></tr>`;
+      }
+
+      const tbody = document.getElementById("episodesTableBody");
+      tbody.innerHTML = "";
+      const colSpan = isFactory1 ? 7 : 6;
+      if (!d.isSaved || !d.episodes || d.episodes.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; color:#94a3b8; padding:16px;">No outage episodes entered for this date.</td></tr>`;
+        document.getElementById("episodesTableFoot").innerHTML = isFactory1
+          ? `<td>TOTAL</td><td>-</td><td>-</td><td class="text-right">0h 00m</td><td class="text-right">0h 00m</td><td class="text-right">0h 00m</td><td class="text-right">0 L</td>`
+          : `<td>TOTAL</td><td>-</td><td>-</td><td class="text-right">0h 00m</td><td class="text-right">0h 00m</td><td class="text-right">0 L</td>`;
+        return;
+      }
+      let totDur = 0, totNight = 0, totDies = 0;
+      const shiftEnd = "24:00";
+      d.episodes.forEach((ep, idx) => {
+        let s = parseMin(ep.start), e = parseMin(ep.end);
+        if (e < s) e += 24 * 60;
+        let dur = e - s;
+        let night = isFactory1 ? calcNightOverlap(ep.start, ep.end, shiftEnd) : 0;
+        totDur += dur; totNight += night; totDies += (Number(ep.diesel) || 0);
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx + 1 < 10 ? '0' + (idx + 1) : idx + 1}</td>
+            <td>${ep.start}</td><td>${ep.end}</td>
+            <td class="text-right">${fmtDuration(dur)}</td>
+            <td class="text-right">${fmtDuration(dur)}</td>
+            ${isFactory1 ? `<td class="text-right">${night > 0 ? fmtDuration(night) : '-'}</td>` : ''}
+            <td class="text-right">${Number(ep.diesel).toLocaleString()} L</td>
+          </tr>
+        `;
+      });
+      document.getElementById("episodesTableFoot").innerHTML = isFactory1
+        ? `<td>TOTAL</td><td>-</td><td>-</td><td class="text-right">${fmtDuration(totDur)}</td><td class="text-right">${fmtDuration(totDur)}</td><td class="text-right">${fmtDuration(totNight)}</td><td class="text-right">${totDies.toLocaleString()} L</td>`
+        : `<td>TOTAL</td><td>-</td><td>-</td><td class="text-right">${fmtDuration(totDur)}</td><td class="text-right">${fmtDuration(totDur)}</td><td class="text-right">${totDies.toLocaleString()} L</td>`;
+    }
+
+    function renderDepartments(f, d, totNight, totOutage, totDiesel, rate) {
+      const isFactory1 = (f.id === "factory-1");
+      const thead = document.getElementById("deptTableHead");
+      if (thead) {
+        thead.innerHTML = isFactory1
+          ? `<tr><th>DEPARTMENT</th><th>WINDOW</th><th class="text-right">OUTAGE HOURS</th><th>BASIS / SHARE</th><th class="text-right">GENERATOR FUEL</th><th class="text-right">DIESEL COST</th></tr>`
+          : `<tr><th>DEPARTMENT</th><th class="text-right">OUTAGE HOURS</th><th>BASIS / SHARE</th><th class="text-right">GENERATOR FUEL</th><th class="text-right">DIESEL COST</th></tr>`;
+      }
+
+      const tbody = document.getElementById("deptTableBody");
+      tbody.innerHTML = "";
+      const colSpan = isFactory1 ? 6 : 5;
+      if (!d.isSaved || totDiesel === 0) {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; color:#94a3b8; padding:16px;">No department fuel allocation calculated.</td></tr>`;
+        document.getElementById("deptTableFoot").innerHTML = isFactory1
+          ? `<td>TOTAL GENERATOR FUEL</td><td>-</td><td class="text-right">0h 00m</td><td>-</td><td class="text-right">0 L</td><td class="text-right">৳0</td>`
+          : `<td>TOTAL GENERATOR FUEL</td><td class="text-right">0h 00m</td><td>-</td><td class="text-right">0 L</td><td class="text-right">৳0</td>`;
+        if (document.getElementById("deptNightWindowHeader")) {
+          document.getElementById("deptNightWindowHeader").textContent = isFactory1 ? "Night window 00:00 – 08:00 · Knitting 85% / Garments 15%" : "";
+        }
+        return;
+      }
+
+      // Unit 1 ONLY: Cotton Club BD Ltd. (Extended Part) - Knitting 24h & Garments Shift + Cutting with Night Window
+      if (isFactory1) {
+        const nightWinHeader = document.getElementById("deptNightWindowHeader");
+        if (nightWinHeader) {
+          nightWinHeader.textContent = "Night window 00:00 – 08:00 · Knitting 85% / Garments 15%";
+        }
+
+        const knitPct = 85;
+        const garmPct = 15;
+        const nightWinStr = "00:00 – 08:00";
+
+        const nightFuel = totNight > 0 ? (totDiesel * (totNight / Math.max(1, totOutage))) : 0;
+        const dayFuel = totDiesel - nightFuel;
+
+        const knitL = Math.round(nightFuel * (knitPct / 100));
+        const garmL = Math.round(nightFuel * (garmPct / 100));
+        const genL = totDiesel - knitL - garmL;
+
+        const knitCost = Math.round(nightFuel * (knitPct / 100) * rate);
+        const garmCost = Math.round(nightFuel * (garmPct / 100) * rate);
+        const genCost = Math.round(dayFuel * rate);
+
+        const dayOutage = Math.max(0, totOutage - totNight);
+        const dayOutagePct = totOutage > 0 ? Math.round((dayOutage / totOutage) * 100) : 0;
+
+        tbody.innerHTML = `
+          <tr>
+            <td><strong>Knitting</strong></td>
+            <td>${nightWinStr}</td>
+            <td class="text-right">${fmtDuration(totNight)}</td>
+            <td>85% of night fuel</td>
+            <td class="text-right">${knitL.toLocaleString()} L</td>
+            <td class="text-right">৳${knitCost.toLocaleString()}</td>
+          </tr>
+          <tr>
+            <td><strong>Garments</strong></td>
+            <td>${nightWinStr}</td>
+            <td class="text-right">${fmtDuration(totNight)}</td>
+            <td>15% of night fuel</td>
+            <td class="text-right">${garmL.toLocaleString()} L</td>
+            <td class="text-right">৳${garmCost.toLocaleString()}</td>
+          </tr>
+          <tr>
+            <td><strong>Knitting / Garments</strong></td>
+            <td>Rest of the day</td>
+            <td class="text-right">${fmtDuration(dayOutage)}</td>
+            <td>${dayOutagePct}% of outage</td>
+            <td class="text-right">${genL.toLocaleString()} L</td>
+            <td class="text-right">৳${genCost.toLocaleString()}</td>
+          </tr>
+        `;
+        document.getElementById("deptTableFoot").innerHTML = `<td>TOTAL GENERATOR FUEL</td><td>-</td><td class="text-right">${fmtDuration(totOutage)}</td><td>-</td><td class="text-right">${totDiesel.toLocaleString()} L</td><td class="text-right">৳${Math.round(totDiesel * rate).toLocaleString()}</td>`;
+      }
+      // Unit 5: Cotton Clothing - Garments ONLY (No Knitting)
+      else if (f.deptType === "garm_only") {
+        const nightWinHeader = document.getElementById("deptNightWindowHeader");
+        if (nightWinHeader) nightWinHeader.textContent = "";
+        tbody.innerHTML = `
+          <tr>
+            <td><strong>Garments</strong> (Single Department)</td>
+            <td class="text-right">${fmtDuration(totOutage)}</td>
+            <td>100% of generator fuel</td>
+            <td class="text-right">${totDiesel.toLocaleString()} L</td>
+            <td class="text-right">৳${Math.round(totDiesel * rate).toLocaleString()}</td>
+          </tr>
+        `;
+        document.getElementById("deptTableFoot").innerHTML = `<td>TOTAL GENERATOR FUEL</td><td class="text-right">${fmtDuration(totOutage)}</td><td>100%</td><td class="text-right">${totDiesel.toLocaleString()} L</td><td class="text-right">৳${Math.round(totDiesel * rate).toLocaleString()}</td>`;
+      }
+      // Unit 2, 3, 4: Exact 8 Composite Departments (Continuous 24h, NO NIGHT WINDOW)
+      else {
+        const nightWinHeader = document.getElementById("deptNightWindowHeader");
+        if (nightWinHeader) nightWinHeader.textContent = "";
+        let rows = "";
+        const shares = d.deptShares || {};
+        COMPOSITE_DEPTS.forEach(dept => {
+          const sharePct = Number(shares[dept]) || 12.5;
+          const deptFuel = Math.round(totDiesel * (sharePct / 100));
+          const deptOutage = Math.round(totOutage * (sharePct / 100));
+          rows += `
+            <tr>
+              <td><strong>${dept}</strong></td>
+              <td class="text-right">${fmtDuration(deptOutage)}</td>
+              <td>${sharePct}% share</td>
+              <td class="text-right">${deptFuel.toLocaleString()} L</td>
+              <td class="text-right">৳${Math.round(deptFuel * rate).toLocaleString()}</td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = rows;
+        document.getElementById("deptTableFoot").innerHTML = `<td>TOTAL GENERATOR FUEL</td><td class="text-right">${fmtDuration(totOutage)}</td><td>100%</td><td class="text-right">${totDiesel.toLocaleString()} L</td><td class="text-right">৳${Math.round(totDiesel * rate).toLocaleString()}</td>`;
+      }
+    }
+
+    function renderHourlyTable(f, d) {
+      const isGg = f.gg && f.gg.length > 0;
+      let headHtml = `<tr><th>TIME</th><th>REB GRID</th>`;
+      f.dg.forEach(dg => headHtml += `<th>${dg}</th>`);
+      if (isGg) f.gg.forEach(gg => headHtml += `<th>${gg}</th>`);
+      headHtml += `<th>SOLAR</th><th>TOTAL kW</th></tr>`;
+      
+      document.getElementById("hourlyTableHead").innerHTML = headHtml;
+      document.getElementById("inputModalHourlyHead").innerHTML = headHtml;
+
+      let bHtml = "", mbHtml = "";
+      let peakKw = 0, sumKw = 0;
+
+      HOURS.forEach(h => {
+        const row = (d.hourly && d.hourly[h]) ? d.hourly[h] : {};
+        const rebVal = Number(row.reb) || 0;
+        const solVal = Number(row.solar) || 0;
+        let genRowTot = 0;
+        f.dg.forEach(dg => genRowTot += (Number(row[dg.toLowerCase().replace('-', '')]) || 0));
+        if (isGg) f.gg.forEach(gg => genRowTot += (Number(row[gg.toLowerCase().replace('-', '')]) || 0));
+        const rowTot = rebVal + genRowTot + solVal;
+
+        if (rowTot > peakKw) peakKw = rowTot;
+        sumKw += rowTot;
+
+        bHtml += `<tr>
+          <td><strong>${h}</strong></td>
+          <td>${rebVal > 0 ? rebVal.toLocaleString() : '-'}</td>`;
+        f.dg.forEach(dg => {
+          const v = Number(row[dg.toLowerCase().replace('-', '')]) || 0;
+          bHtml += `<td>${v > 0 ? v.toLocaleString() : '-'}</td>`;
+        });
+        if (isGg) {
+          f.gg.forEach(gg => {
+            const v = Number(row[gg.toLowerCase().replace('-', '')]) || 0;
+            bHtml += `<td>${v > 0 ? v.toLocaleString() : '-'}</td>`;
+          });
+        }
+        bHtml += `<td>${solVal > 0 ? solVal.toLocaleString() : '-'}</td><td><strong>${rowTot > 0 ? rowTot.toLocaleString() : '-'}</strong></td></tr>`;
+
+        // Modal inputs
+        mbHtml += `<tr>
+          <td><strong>${h}</strong></td>
+          <td><input type="number" class="modal-h-reb" data-hour="${h}" value="${rebVal}"></td>`;
+        f.dg.forEach(dg => {
+          const v = Number(row[dg.toLowerCase().replace('-', '')]) || 0;
+          mbHtml += `<td><input type="number" class="modal-h-dg" data-hour="${h}" data-key="${dg.toLowerCase().replace('-', '')}" value="${v}"></td>`;
+        });
+        if (isGg) {
+          f.gg.forEach(gg => {
+            const v = Number(row[gg.toLowerCase().replace('-', '')]) || 0;
+            mbHtml += `<td><input type="number" class="modal-h-gg" data-hour="${h}" data-key="${gg.toLowerCase().replace('-', '')}" value="${v}"></td>`;
+          });
+        }
+        mbHtml += `<td><input type="number" class="modal-h-solar" data-hour="${h}" value="${solVal}"></td><td><strong>${rowTot}</strong></td></tr>`;
+      });
+
+      document.getElementById("hourlyTableBody").innerHTML = bHtml;
+      document.getElementById("inputModalHourlyBody").innerHTML = mbHtml;
+
+      const avgKw = Math.round(sumKw / 24);
+      const lf = peakKw > 0 ? ((avgKw / peakKw) * 100).toFixed(1) : "0.0";
+      document.getElementById("summaryPeakKw").textContent = peakKw > 0 ? `${peakKw.toLocaleString()} kW` : "-";
+      document.getElementById("summaryAvgKw").textContent = avgKw > 0 ? `${avgKw.toLocaleString()} kW` : "-";
+      document.getElementById("summaryLoadFactor").textContent = `${lf}% · 24 h logged`;
+    }
+
+    function renderGenerationTable(f, d, reb, gen, sol, tot, rebPct, genPct, solPct) {
+      const isGg = f.gg && f.gg.length > 0;
+      let headHtml = `<tr><th>DATE</th><th>REB kWh</th>`;
+      f.dg.forEach(dg => headHtml += `<th>${dg}</th>`);
+      if (isGg) f.gg.forEach(gg => headHtml += `<th>${gg}</th>`);
+      headHtml += `<th>SOLAR</th><th>GENERATION</th><th>TOTAL SUPPLY</th></tr>`;
+      document.getElementById("genTableHead").innerHTML = headHtml;
+
+      let bodyHtml = `<tr><td><strong>${formatDateText(currentDate).fullText}</strong></td><td>${reb > 0 ? reb.toLocaleString() : '-'}</td>`;
+      f.dg.forEach(dg => bodyHtml += `<td>${(d.dgKwh && d.dgKwh[dg]) ? d.dgKwh[dg].toLocaleString() : '-'}</td>`);
+      if (isGg) f.gg.forEach(gg => bodyHtml += `<td>${(d.ggKwh && d.ggKwh[gg]) ? d.ggKwh[gg].toLocaleString() : '-'}</td>`);
+      bodyHtml += `<td>${sol > 0 ? sol.toLocaleString() : '-'}</td><td><strong>${gen > 0 ? gen.toLocaleString() : '-'}</strong></td><td><strong>${tot > 0 ? tot.toLocaleString() : '-'}</strong></td></tr>`;
+      document.getElementById("genTableBody").innerHTML = bodyHtml;
+
+      if (tot > 0) {
+        document.getElementById("genShareBar").innerHTML = `
+          <div class="progress-slice" style="width:${rebPct}%; background:#3b82f6;">REB ${rebPct}%</div>
+          <div class="progress-slice" style="width:${genPct}%; background:#f59e0b; color:#000;">Diesel ${genPct}%</div>
+          <div class="progress-slice" style="width:${solPct}%; background:#eab308; color:#000;">Solar ${solPct}%</div>
+        `;
+      } else {
+        document.getElementById("genShareBar").innerHTML = `<div class="progress-slice" style="width:100%; background:#e2e8f0; color:#64748b;">No generation logged</div>`;
+      }
+    }
+
+    function renderMonthRegister() {
+      const tbody = document.getElementById("monthlyRegisterBody");
+      tbody.innerHTML = "";
+      const fRecords = APP_DATA[currentFactoryId] || {};
+      const dates = Object.keys(fRecords).sort();
+
+      if (dates.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:#94a3b8; padding:16px;">No saved logs yet for this factory. Click 'Enter / Edit Data' to log days.</td></tr>`;
+        return;
+      }
+
+      dates.forEach(dStr => {
+        const r = fRecords[dStr];
+        if (!r || !r.isSaved) return;
+        let gen = 0;
+        if (r.dgKwh) Object.values(r.dgKwh).forEach(v => gen += (Number(v)||0));
+        if (r.ggKwh) Object.values(r.ggKwh).forEach(v => gen += (Number(v)||0));
+        const supply = (r.rebKwh||0) + gen + (r.solarKwh||0);
+
+        let outMin = 0, epDies = 0;
+        if (r.episodes) {
+          r.episodes.forEach(e => {
+            let s = parseMin(e.start), en = parseMin(e.end);
+            if (en < s) en += 24*60;
+            outMin += (en - s);
+            epDies += (Number(e.diesel)||0);
+          });
+        }
+        const diesGenL = (r.dieselGen !== undefined && Number(r.dieselGen) > 0) ? Number(r.dieselGen) : epDies;
+        const totalDieselUsed = diesGenL + (Number(r.dieselBoiler)||0) + (Number(r.dieselForklift)||0);
+        const cost = diesGenL * (r.dieselPrice||111.35);
+        const closing = (r.dieselOpening||0) + (r.dieselReceived||0) - totalDieselUsed;
+
+        const isCurrent = dStr === currentDate;
+        tbody.innerHTML += `
+          <tr style="cursor:pointer; ${isCurrent ? 'background:#f0fdf4; font-weight:700;' : ''}" onclick="currentDate='${dStr}'; renderAll();">
+            <td>${formatDateText(dStr).fullText}</td>
+            <td class="text-center">${r.episodes ? r.episodes.length : 0}</td>
+            <td class="text-right">${fmtDuration(outMin)}</td>
+            <td class="text-right">-</td>
+            <td class="text-right">-</td>
+            <td class="text-right">${r.rebKwh ? r.rebKwh.toLocaleString() : '-'}</td>
+            <td class="text-right">${gen ? gen.toLocaleString() : '-'}</td>
+            <td class="text-right">${r.solarKwh ? r.solarKwh.toLocaleString() : '-'}</td>
+            <td class="text-right">${supply ? supply.toLocaleString() : '-'}</td>
+            <td class="text-right">${diesGenL ? diesGenL.toLocaleString() : '-'}</td>
+            <td class="text-right">৳${Math.round(cost).toLocaleString()}</td>
+            <td class="text-right">${closing ? closing.toLocaleString() : '-'}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderGroupView() {
+      let totSupply = 0, totReb = 0, totGen = 0, totSolar = 0, totDiesel = 0, totCost = 0, totClosing = 0;
+      let repCount = 0;
+      const tbody = document.getElementById("groupComparisonBody");
+      tbody.innerHTML = "";
+
+      FACTORIES.forEach(f => {
+        const d = getFactoryRecord(f.id, currentDate);
+        let gen = 0;
+        if (d.dgKwh) Object.values(d.dgKwh).forEach(v => gen += (Number(v)||0));
+        if (d.ggKwh) Object.values(d.ggKwh).forEach(v => gen += (Number(v)||0));
+        const supply = (d.rebKwh||0) + gen + (d.solarKwh||0);
+
+        let outMin = 0, epDies = 0;
+        if (d.episodes) {
+          d.episodes.forEach(e => {
+            let s = parseMin(e.start), en = parseMin(e.end);
+            if (en < s) en += 24*60;
+            outMin += (en - s);
+            epDies += (Number(e.diesel)||0);
+          });
+        }
+        const diesGenL = (d.dieselGen !== undefined && Number(d.dieselGen) > 0) ? Number(d.dieselGen) : epDies;
+        const totalDieselUsed = diesGenL + (Number(d.dieselBoiler)||0) + (Number(d.dieselForklift)||0);
+        const cost = diesGenL * (d.dieselPrice||111.35);
+        const closing = d.isSaved ? ((d.dieselOpening||0) + (d.dieselReceived||0) - totalDieselUsed) : 0;
+
+        if (d.isSaved) {
+          repCount++;
+          totSupply += supply; totReb += (d.rebKwh||0); totGen += gen;
+          totSolar += (d.solarKwh||0); totDiesel += diesGenL; totCost += cost; totClosing += closing;
+        }
+
+        const tr = document.createElement("tr");
+        tr.style.cursor = "pointer";
+        tr.onclick = () => { currentFactoryId = f.id; currentView = "daily"; toggleView(); };
+        tr.innerHTML = `
+          <td><strong>${f.name}</strong> ${d.isSaved ? '●' : '○'}</td>
+          <td class="text-right">${d.isSaved ? supply.toLocaleString() : '-'}</td>
+          <td class="text-right">${d.isSaved && supply > 0 ? ((d.rebKwh/supply)*100).toFixed(1)+'%' : '-'}</td>
+          <td class="text-right">${d.isSaved && supply > 0 ? ((gen/supply)*100).toFixed(1)+'%' : '-'}</td>
+          <td class="text-right">${d.isSaved && supply > 0 ? ((d.solarKwh/supply)*100).toFixed(1)+'%' : '-'}</td>
+          <td class="text-right">${d.isSaved && diesGenL > 0 ? diesGenL.toLocaleString() : '-'}</td>
+          <td class="text-right">${d.isSaved && gen > 0 ? (diesGenL/gen).toFixed(3) : '-'}</td>
+          <td class="text-right">-</td><td class="text-right">-</td>
+          <td class="text-right">${d.isSaved ? fmtDuration(outMin) : '0h 00m'}</td>
+          <td class="text-right">${d.isSaved ? '৳'+Math.round(cost).toLocaleString() : '-'}</td>
+          <td class="text-right">${d.isSaved && supply > 0 ? '৳'+(cost/supply).toFixed(2) : '-'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("groupReportingStatus").textContent = `${repCount} of 5 factories reporting for today`;
+      document.getElementById("grpTotalSupply").textContent = totSupply > 0 ? totSupply.toLocaleString() : "-";
+      document.getElementById("grpReb").textContent = totReb > 0 ? totReb.toLocaleString() : "-";
+      document.getElementById("grpGen").textContent = totGen > 0 ? totGen.toLocaleString() : "-";
+      document.getElementById("grpSolar").textContent = totSolar > 0 ? totSolar.toLocaleString() : "-";
+      document.getElementById("grpDieselL").textContent = totDiesel > 0 ? totDiesel.toLocaleString() : "-";
+      document.getElementById("grpClosingL").textContent = totClosing > 0 ? totClosing.toLocaleString() : "-";
+      document.getElementById("grpEnergyCost").textContent = '৳' + Math.round(totCost).toLocaleString();
+      document.getElementById("grpCostPerKwh").textContent = '৳' + (totSupply > 0 ? (totCost/totSupply).toFixed(2) : '0.00') + ' / kWh';
+    }
+
+    function toggleView() {
+      if (currentView === "daily") {
+        document.getElementById("viewContainerDaily").style.display = "block";
+        document.getElementById("viewContainerGroup").style.display = "none";
+        document.getElementById("tabDailyReport").className = "view-tab active";
+        document.getElementById("tabGroupView").className = "view-tab";
+      } else {
+        document.getElementById("viewContainerDaily").style.display = "none";
+        document.getElementById("viewContainerGroup").style.display = "block";
+        document.getElementById("tabDailyReport").className = "view-tab";
+        document.getElementById("tabGroupView").className = "view-tab active";
+      }
+      renderAll();
+    }
+
+    // Modal Events
+    document.querySelectorAll(".modal-tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".modal-tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".modal-tab-content").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    document.getElementById("btnAddEpisodeBtn").onclick = () => {
+      const tbody = document.getElementById("inputModalEpisodesBody");
+      const idx = tbody.children.length + 1;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx < 10 ? '0' + idx : idx}</td>
+        <td><input type="time" class="ep-start" value="08:00"></td>
+        <td><input type="time" class="ep-end" value="09:00"></td>
+        <td><input type="number" class="ep-diesel" value="300"></td>
+        <td><button class="btn btn-secondary" style="padding:2px 6px;" onclick="this.closest('tr').remove();">🗑️</button></td>
+      `;
+      tbody.appendChild(tr);
+    };
+
+    function populateModalFields() {
+      const f = FACTORIES.find(x => x.id === currentFactoryId) || FACTORIES[0];
+      const d = getFactoryRecord(currentFactoryId, currentDate);
+      const isGg = f.gg && f.gg.length > 0;
+
+      // Meters tab
+      let grid = `<div class="form-group"><label>REB Grid (kWh)</label><input type="number" id="inpModalReb" class="form-control" value="${d.rebKwh||0}"></div>`;
+      f.dg.forEach(dg => {
+        grid += `<div class="form-group"><label>${dg} (kWh)</label><input type="number" class="modal-meter-dg form-control" data-key="${dg}" value="${(d.dgKwh && d.dgKwh[dg]) ? d.dgKwh[dg] : 0}"></div>`;
+      });
+      if (isGg) {
+        f.gg.forEach(gg => {
+          grid += `<div class="form-group"><label>${gg} (kWh)</label><input type="number" class="modal-meter-gg form-control" data-key="${gg}" value="${(d.ggKwh && d.ggKwh[gg]) ? d.ggKwh[gg] : 0}"></div>`;
+        });
+      }
+      grid += `<div class="form-group"><label>Solar (kWh)</label><input type="number" id="inpModalSolar" class="form-control" value="${d.solarKwh||0}"></div>`;
+      document.getElementById("modalMetersGrid").innerHTML = grid;
+
+      // Gas grid in modal
+      const modalGas = document.getElementById("modalGasGrid");
+      if (f.gasType === "cng_only") {
+        document.getElementById("groupModalNgPrice").style.display = "none";
+        document.getElementById("groupModalLpgPrice").style.display = "none";
+        modalGas.innerHTML = `
+          <div class="form-group"><label>CNG Boiler Consumption (m³)</label><input type="number" id="inpCngM3" class="form-control" value="${d.cngM3||0}"></div>
+          <div class="form-group"><label>Steam Produced (kg)</label><input type="number" id="inpSteamKg" class="form-control" value="${d.steamKg||0}"></div>
+        `;
+      } else {
+        document.getElementById("groupModalNgPrice").style.display = "block";
+        document.getElementById("groupModalLpgPrice").style.display = "block";
+        modalGas.innerHTML = `
+          <div class="form-group"><label>CNG Consumption (m³)</label><input type="number" id="inpCngM3" class="form-control" value="${d.cngM3||0}"></div>
+          <div class="form-group"><label>NG Consumption (m³)</label><input type="number" id="inpNgM3" class="form-control" value="${d.ngM3||0}"></div>
+          <div class="form-group"><label>LPG Consumption (kg)</label><input type="number" id="inpLpgKg" class="form-control" value="${d.lpgKg||0}"></div>
+          <div class="form-group"><label>Steam Produced (kg)</label><input type="number" id="inpSteamKg" class="form-control" value="${d.steamKg||0}"></div>
+        `;
+      }
+
+      // Department Shares tab
+      const modalDept = document.getElementById("modalDeptContainer");
+      if (f.id === "factory-1") {
+        modalDept.innerHTML = `
+          <div class="dept-config-card">
+            <div style="font-weight: 700; font-size: 13px; margin-bottom: 8px; color: #0284c7;">Unit 1: Department Outage & Fuel Allocation</div>
+            <div style="font-size: 12.5px; color: #334155; line-height: 1.7;">
+              <div>• <strong>Night Window (00:00 – 08:00):</strong> Knitting 85% & Garments 15%</div>
+              <div>• <strong>Rest of the Day:</strong> Operational Outage Fuel Allocation</div>
+            </div>
+          </div>
+        `;
+      } else if (f.deptType === "garm_only") {
+        modalDept.innerHTML = `
+          <div class="dept-config-card">
+            <div style="font-weight: 700; font-size: 13px; margin-bottom: 4px; color: #0284c7;">Unit 5: Cotton Clothing (bd) Ltd</div>
+            <div style="font-size: 12.5px; color: #64748b;">Single Department · Garments takes 100% operational diesel/outage allocation.</div>
+          </div>
+        `;
+      } else {
+        let deptGrid = `<div style="font-weight:700; font-size:13px; margin-bottom:10px;">8 Department Share Percentages (%)</div><div class="form-grid-2">`;
+        const shares = d.deptShares || {};
+        COMPOSITE_DEPTS.forEach(dept => {
+          const val = shares[dept] !== undefined ? shares[dept] : 12.5;
+          deptGrid += `
+            <div class="form-group">
+              <label>${dept} Share (%)</label>
+              <input type="number" step="0.1" class="modal-dept-input form-control" data-dept="${dept}" value="${val}">
+            </div>
+          `;
+        });
+        deptGrid += `</div>`;
+        modalDept.innerHTML = deptGrid;
+      }
+
+      // Stock
+      const epSum = (d.episodes && d.episodes.length > 0)
+        ? d.episodes.reduce((sum, ep) => sum + (Number(ep.diesel) || 0), 0)
+        : 0;
+      document.getElementById("inpDieselOpening").value = d.dieselOpening || 0;
+      document.getElementById("inpDieselReceived").value = d.dieselReceived || 0;
+      document.getElementById("inpDieselGen").value = (d.dieselGen !== undefined && d.dieselGen !== null && d.dieselGen !== "") ? d.dieselGen : (epSum || 0);
+      document.getElementById("inpDieselBoiler").value = d.dieselBoiler || 0;
+      document.getElementById("inpDieselForklift").value = d.dieselForklift || 0;
+      document.getElementById("inpDieselPrice").value = d.dieselPrice || 111.35;
+      document.getElementById("inpCngPrice").value = d.cngPrice || 43.00;
+      if (document.getElementById("inpNgPrice")) document.getElementById("inpNgPrice").value = d.ngPrice || 30.75;
+      if (document.getElementById("inpLpgPrice")) document.getElementById("inpLpgPrice").value = d.lpgPrice || 115.00;
+
+      // Episodes
+      const epBody = document.getElementById("inputModalEpisodesBody");
+      epBody.innerHTML = "";
+      if (d.episodes && d.episodes.length > 0) {
+        d.episodes.forEach((ep, i) => {
+          epBody.innerHTML += `
+            <tr>
+              <td>${i + 1 < 10 ? '0' + (i + 1) : i + 1}</td>
+              <td><input type="time" class="ep-start" value="${ep.start}"></td>
+              <td><input type="time" class="ep-end" value="${ep.end}"></td>
+              <td><input type="number" class="ep-diesel" value="${ep.diesel}"></td>
+              <td><button class="btn btn-secondary" style="padding:2px 6px;" onclick="this.closest('tr').remove();">🗑️</button></td>
+            </tr>
+          `;
+        });
+      }
+    }
+
+    // Save Modal Data
+    document.getElementById("btnSaveData").onclick = () => {
+      const f = FACTORIES.find(x => x.id === currentFactoryId) || FACTORIES[0];
+      if (!APP_DATA[currentFactoryId]) APP_DATA[currentFactoryId] = {};
+
+      const d = {
+        isSaved: true,
+        rebKwh: Number(document.getElementById("inpModalReb")?.value) || 0,
+        solarKwh: Number(document.getElementById("inpModalSolar")?.value) || 0,
+        dgKwh: {},
+        ggKwh: {},
+        dieselOpening: Number(document.getElementById("inpDieselOpening").value) || 0,
+        dieselReceived: Number(document.getElementById("inpDieselReceived").value) || 0,
+        dieselGen: Number(document.getElementById("inpDieselGen")?.value) || 0,
+        dieselBoiler: Number(document.getElementById("inpDieselBoiler").value) || 0,
+        dieselForklift: Number(document.getElementById("inpDieselForklift").value) || 0,
+        dieselPrice: Number(document.getElementById("inpDieselPrice").value) || 111.35,
+        cngPrice: Number(document.getElementById("inpCngPrice")?.value) || 43,
+        ngPrice: Number(document.getElementById("inpNgPrice")?.value) || 30.75,
+        lpgPrice: Number(document.getElementById("inpLpgPrice")?.value) || 115,
+        cngM3: Number(document.getElementById("inpCngM3")?.value) || 0,
+        ngM3: Number(document.getElementById("inpNgM3")?.value) || 0,
+        lpgKg: Number(document.getElementById("inpLpgKg")?.value) || 0,
+        steamKg: Number(document.getElementById("inpSteamKg")?.value) || 0,
+        garmentsShiftEnd: document.getElementById("selGarmentsShift")?.value || "24:00",
+        nightMode: document.getElementById("selNightMode")?.value || "cutting_on",
+        knitPct: Number(document.getElementById("inpKnitPct")?.value) || 85,
+        garmPct: Number(document.getElementById("inpGarmPct")?.value) || 15,
+        genPct: Number(document.getElementById("inpGenPct")?.value) || 54,
+        deptShares: {},
+        episodes: [],
+        hourly: {}
+      };
+
+      document.querySelectorAll(".modal-meter-dg").forEach(inp => {
+        d.dgKwh[inp.dataset.key] = Number(inp.value) || 0;
+      });
+      document.querySelectorAll(".modal-meter-gg").forEach(inp => {
+        d.ggKwh[inp.dataset.key] = Number(inp.value) || 0;
+      });
+
+      // Collect 8 dept shares
+      document.querySelectorAll(".modal-dept-input").forEach(inp => {
+        d.deptShares[inp.dataset.dept] = Number(inp.value) || 0;
+      });
+
+      // Collect episodes
+      document.querySelectorAll("#inputModalEpisodesBody tr").forEach(tr => {
+        const s = tr.querySelector(".ep-start")?.value;
+        const e = tr.querySelector(".ep-end")?.value;
+        const dies = Number(tr.querySelector(".ep-diesel")?.value) || 0;
+        if (s && e) d.episodes.push({ start: s, end: e, diesel: dies });
+      });
+
+      // Collect hourly
+      document.querySelectorAll("#inputModalHourlyBody tr").forEach(tr => {
+        const hour = tr.querySelector(".modal-h-reb")?.dataset.hour;
+        if (!hour) return;
+        d.hourly[hour] = {
+          reb: Number(tr.querySelector(".modal-h-reb")?.value) || 0,
+          solar: Number(tr.querySelector(".modal-h-solar")?.value) || 0
+        };
+        tr.querySelectorAll(".modal-h-dg").forEach(inp => {
+          d.hourly[hour][inp.dataset.key] = Number(inp.value) || 0;
+        });
+        tr.querySelectorAll(".modal-h-gg").forEach(inp => {
+          d.hourly[hour][inp.dataset.key] = Number(inp.value) || 0;
+        });
+      });
+
+      APP_DATA[currentFactoryId][currentDate] = d;
+      localStorage.setItem("cotton_club_master_db_v8", JSON.stringify(APP_DATA));
+      sendSaveToServer(currentFactoryId, currentDate, d);
+      document.getElementById("inputModalOverlay").classList.remove("active");
+      renderAll();
+    };
+
+    // Navigation & Buttons
+    document.getElementById("tabDailyReport").onclick = () => { currentView = "daily"; toggleView(); };
+    document.getElementById("tabGroupView").onclick = () => { currentView = "group"; toggleView(); };
+
+    document.getElementById("btnPrevDate").onclick = () => shiftDate(-1);
+    document.getElementById("btnNextDate").onclick = () => shiftDate(1);
+    document.getElementById("dateSelector").onchange = (e) => { currentDate = e.target.value; renderAll(); };
+
+    document.getElementById("btnOpenInputModal").onclick = () => {
+      populateModalFields();
+      document.getElementById("inputModalOverlay").classList.add("active");
+    };
+    document.getElementById("btnCloseModal").onclick = () => document.getElementById("inputModalOverlay").classList.remove("active");
+    document.getElementById("btnCancelModal").onclick = () => document.getElementById("inputModalOverlay").classList.remove("active");
+    document.getElementById("btnPrintReport").onclick = () => window.print();
+
+    // Initial Load
+    syncFromServer();
+    renderAll();
+  </script>
+</body>
+</html>
